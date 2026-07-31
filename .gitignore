@@ -1,0 +1,33 @@
+# dependencies
+node_modules/
+.venv/
+__pycache__/
+*.py[cod]
+
+# builds
+dist/
+*.tsbuildinfo
+
+# data — experiment history is generated, not source
+backend/data/
+*.db
+
+# environment
+# frontend/.env, frontend/.env.development and frontend/.env.production are
+# committed on purpose: they hold no secrets, only the mock-service flag and
+# backend URLs, which is part of how the app is meant to run out of the box.
+# backend/.env is where real secrets (QS_SECRET_KEY, etc.) go locally — never
+# committed. backend/.env.example documents the variables instead.
+.env.local
+.env.*.local
+backend/.env
+
+# logs
+backend/*.log
+*.log
+
+# editors / OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

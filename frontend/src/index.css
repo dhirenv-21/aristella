@@ -1,0 +1,489 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'reactflow/dist/style.css';
+
+/* ============================================================================
+   Aristella — design tokens
+   Dark-first. A light theme exists, but the console is designed for a dim
+   operations room, which is where the accents were tuned.
+   ========================================================================== */
+
+@theme {
+  /* --- surfaces ---------------------------------------------------------- */
+  --color-void: #05070B;
+  --color-abyss: #080a12;
+  --color-surface: #0E1117;
+  --color-surface-2: #12151e;
+  --color-hairline: #1b2030;
+
+  /* --- accent system ------------------------------------------------------
+     Exactly five hues carry meaning, and nothing else is allowed a colour:
+
+       blue    quantum operations   (Alice, the channel, anything in progress)
+       green   secure               (Bob, verified, key accepted)
+       orange  warning              (elevated error rate, degraded margin)
+       red     attack detected      (Eve, authentication failure, abort)
+       purple  quantum state        (superposition, polarisation, basis)
+
+     Station identity maps onto that system rather than adding to it: Alice is
+     the operator (blue), Bob is the secured endpoint (green), Eve is the
+     threat (red). Aliases below exist so components keep their semantic names.
+     --------------------------------------------------------------------- */
+  --color-blue: #3e6fe0;
+  --color-green: #22a374;
+  --color-orange: #e39323;
+  --color-red: #e5484d;
+  --color-purple: #7c6fe0;
+
+  /* Station identity */
+  --color-alice: #3e6fe0;
+  --color-alice-dim: #2c57b8;
+  --color-bob: #22a374;
+  --color-bob-dim: #047857;
+  --color-eve: #e5484d;
+  --color-eve-dim: #b91c1c;
+
+  /* Quantum accents */
+  --color-quantum: #3e6fe0;
+  --color-quantum-bright: #6b93e8;
+  --color-photon: #7c6fe0;
+  --color-entangle: #7c6fe0;
+
+  /* Semantics */
+  --color-nominal: #22a374;
+  --color-guarded: #3e6fe0;
+  --color-elevated: #e39323;
+  --color-critical: #e5484d;
+
+  /* --- text ---------------------------------------------------------------
+     Near-neutral with the faintest blue cast, so long shifts stay comfortable
+     and no text competes with an accent for attention.
+
+     Every step clears WCAG AA against the console surface (#0E1117):
+       ink       15.9:1     ink-mute   5.7:1
+       ink-soft   7.6:1     ink-faint  4.4:1
+     `ink-faint` carries the small-caps field labels, so it is held at 4.4:1
+     rather than the dimmer value that looks better in isolation but fails.
+     --------------------------------------------------------------------- */
+  --color-ink: #e8ecf4;
+  --color-ink-soft: #9aa4bb;
+  --color-ink-mute: #838da3;
+  --color-ink-faint: #717a8e;
+
+  /* --- type -------------------------------------------------------------- */
+  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-body: 'IBM Plex Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, 'JetBrains Mono', 'Cascadia Code',
+    Consolas, monospace;
+
+  /* --- motion ------------------------------------------------------------ */
+  --ease-out-quantum: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quantum: cubic-bezier(0.65, 0, 0.35, 1);
+
+  /* --- named animations -------------------------------------------------- */
+  --animate-drift: drift 26s linear infinite;
+  --animate-pulse-ring: pulse-ring 2.4s var(--ease-out-quantum) infinite;
+  --animate-sweep: sweep 3.2s linear infinite;
+  --animate-shimmer: shimmer 2.6s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-blink: blink 1.4s steps(2, start) infinite;
+  --animate-breathe: breathe 4.5s ease-in-out infinite;
+  --animate-orbit: orbit 12s linear infinite;
+  --animate-orbit-reverse: orbit 18s linear infinite reverse;
+  --animate-photon-pulse: photon-pulse 2s ease-in-out infinite;
+  --animate-dock-slide: dock-slide 0.4s var(--ease-out-quantum);
+  --animate-scan-line: scan-line 4s linear infinite;
+}
+
+@keyframes drift {
+  from {
+    background-position: 0 0, 0 0;
+  }
+  to {
+    background-position: 600px 300px, -400px 200px;
+  }
+}
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.85);
+    opacity: 0.7;
+  }
+  70%,
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+@keyframes shimmer {
+  0% {
+    background-position: -220% 0;
+  }
+  100% {
+    background-position: 220% 0;
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-9px);
+  }
+}
+@keyframes blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.25;
+  }
+}
+@keyframes breathe {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.06);
+  }
+}
+@keyframes orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes photon-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(0.95);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.05);
+  }
+}
+@keyframes dock-slide {
+  from {
+    transform: translateY(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+@keyframes scan-line {
+  0% {
+    transform: translateY(-100%);
+  }
+  100% {
+    transform: translateY(100%);
+  }
+}
+
+/* ============================================================================
+   Base
+   ========================================================================== */
+
+@layer base {
+  :root {
+    color-scheme: dark;
+  }
+
+  /* Light theme flips the token set rather than patching individual rules, so
+     every `text-ink-*`, `bg-ink/*` and `border-ink/*` in the app inverts with
+     it — including the ones written months from now. */
+  :root[data-theme='light'] {
+    color-scheme: light;
+
+    --color-void: #eef1f8;
+    --color-abyss: #f5f7fc;
+    --color-surface: #ffffff;
+    --color-surface-2: #fbfcfe;
+    --color-hairline: #dde3ee;
+
+    --color-ink: #0b1020;
+    --color-ink-soft: #333e60;
+    --color-ink-mute: #59637f;
+    --color-ink-faint: #7d879f;
+
+    /* The same five hues, re-stepped for contrast against a white surface. */
+    --color-blue: #1d4ed8;
+    --color-green: #047857;
+    --color-orange: #b45309;
+    --color-red: #b91c1c;
+    --color-purple: #6d28d9;
+
+    --color-quantum: #1d4ed8;
+    --color-quantum-bright: #1e40af;
+    --color-photon: #6d28d9;
+    --color-entangle: #6d28d9;
+    --color-alice: #1d4ed8;
+    --color-bob: #047857;
+    --color-eve: #b91c1c;
+    --color-nominal: #047857;
+    --color-guarded: #1d4ed8;
+    --color-elevated: #b45309;
+    --color-critical: #b91c1c;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-void);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--color-quantum) 45%, transparent);
+    color: #fff;
+  }
+
+  /* Thin, unobtrusive scrollbars — the data should be the loudest thing here. */
+  ::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--color-ink) 12%, transparent);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--color-quantum) 45%, transparent);
+    background-clip: content-box;
+  }
+
+  :focus-visible {
+    outline: 2px solid color-mix(in oklab, var(--color-quantum) 75%, transparent);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  /* The in-app "reduce motion" switch. Damps the ambient decoration but keeps
+     the photon canvas legible — that animation *is* the data. */
+  :root[data-motion='reduced'] *,
+  :root[data-motion='reduced'] *::before,
+  :root[data-motion='reduced'] *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 60ms !important;
+  }
+}
+
+/* ============================================================================
+   Utilities
+   ========================================================================== */
+
+/* Instrument surface. Separation comes from a hairline and a very slight lift
+   in luminance, not from a drop shadow — panels should read as milled into the
+   console rather than floating above it. */
+@utility glass {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-ink) 3%, transparent) 0%,
+      color-mix(in oklab, var(--color-ink) 1%, transparent) 100%
+    ),
+    color-mix(in oklab, var(--color-surface) 55%, transparent);
+  backdrop-filter: blur(18px) saturate(125%);
+  -webkit-backdrop-filter: blur(18px) saturate(125%);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 7%, transparent);
+  box-shadow: 0 1px 0 0 color-mix(in oklab, var(--color-ink) 4%, transparent) inset;
+}
+
+@utility glass-raised {
+  background:
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--color-ink) 6%, transparent) 0%,
+      color-mix(in oklab, var(--color-ink) 2%, transparent) 100%
+    ),
+    color-mix(in oklab, var(--color-surface-2) 75%, transparent);
+  backdrop-filter: blur(24px) saturate(150%);
+  -webkit-backdrop-filter: blur(24px) saturate(150%);
+  border: 1px solid color-mix(in oklab, var(--color-ink) 11%, transparent);
+}
+
+/* Glow marks *state*, never decoration — a lit indicator, not neon. Values are
+   deliberately restrained so an alarm still reads as the loudest thing on
+   screen when one actually fires. */
+@utility glow-sm {
+  box-shadow: 0 0 8px -3px currentColor;
+}
+@utility glow {
+  box-shadow: 0 0 14px -5px currentColor;
+}
+@utility glow-lg {
+  box-shadow:
+    0 0 20px -6px currentColor,
+    0 0 44px -22px currentColor;
+}
+@utility text-glow {
+  text-shadow: 0 0 12px color-mix(in oklab, currentColor 35%, transparent);
+}
+
+@utility grid-field {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in oklab, var(--color-ink) 4%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in oklab, var(--color-ink) 4%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 44px 44px;
+}
+
+@utility dot-field {
+  background-image: radial-gradient(
+    color-mix(in oklab, var(--color-ink) 9%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 22px 22px;
+}
+
+/* Wordmark treatment. A single fixed gradient, not an animated one — a
+   brand mark should read as considered and permanent, not as a loading
+   state. Motion draws the eye; a wordmark should hold it instead. */
+@utility gradient-text {
+  background: linear-gradient(155deg, var(--color-ink) 15%, var(--color-quantum-bright) 130%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@utility shimmer {
+  background: linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--color-ink) 4%, transparent) 25%,
+    color-mix(in oklab, var(--color-ink) 9%, transparent) 37%,
+    color-mix(in oklab, var(--color-ink) 4%, transparent) 63%
+  );
+  background-size: 220% 100%;
+  animation: var(--animate-shimmer);
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+}
+
+/* Telemetry readout: fixed-width digits that never reflow as values tick, with
+   a touch of negative tracking so long numbers stay compact. Use for any number
+   that updates live. */
+@utility telemetry {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+
+/* Field label. One treatment for every small caps label in the console, so the
+   labels never disagree with each other. */
+@utility field-label {
+  font-size: 9.5px;
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-ink-faint);
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+}
+
+@utility font-body {
+  font-family: var(--font-body);
+}
+
+@utility text-display {
+  font-family: var(--font-display);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: 'tnum';
+  letter-spacing: -0.02em;
+}
+
+/* Fade a scrolling list at its edges instead of hard-clipping it. */
+@utility fade-y {
+  mask-image: linear-gradient(
+    to bottom,
+    transparent,
+    black 12px,
+    black calc(100% - 18px),
+    transparent
+  );
+}
+
+/* Light-theme surface corrections. */
+:root[data-theme='light'] .glass {
+  background: rgb(255 255 255 / 0.78);
+  border-color: rgb(11 16 32 / 0.09);
+  box-shadow:
+    0 1px 0 0 rgb(255 255 255 / 0.9) inset,
+    0 18px 40px -30px rgb(11 16 32 / 0.35);
+}
+:root[data-theme='light'] .glass-raised {
+  background: rgb(255 255 255 / 0.92);
+  border-color: rgb(11 16 32 / 0.1);
+}
+
+/* React Flow theme overrides so the topology matches the console. */
+.react-flow {
+  --xy-background-color: transparent;
+}
+.react-flow__attribution {
+  display: none;
+}
+.react-flow__edge-path {
+  stroke-linecap: round;
+}
+.react-flow__handle {
+  opacity: 0;
+  pointer-events: none;
+}

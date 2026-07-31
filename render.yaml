@@ -1,0 +1,37 @@
+# Render Blueprint — https://render.com/docs/blueprint-spec
+#
+# "New +" → "Blueprint" in the Render dashboard, point it at this repo, and
+# it provisions the web service below from this file. QS_CORS_ORIGINS is left
+# for you to fill in (it depends on your Vercel URL, which doesn't exist yet
+# on first deploy) — everything else is wired up automatically.
+#
+# Note: the persistent disk below (for SQLite) requires a paid instance type
+# ("Starter" or above) — Render's free tier does not support disks, and free
+# web services spin down after 15 minutes idle, which adds a cold-start delay
+# (importing qiskit_aer) to the first request after a lull. For a live
+# multi-user demo, use at least the Starter plan.
+services:
+  - type: web
+    name: quantumsolve-backend
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: starter
+    region: oregon
+    healthCheckPath: /api/health
+    autoDeployTrigger: commit
+    disk:
+      name: quantumsolve-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: QS_ENV
+        value: production
+      - key: QS_SECRET_KEY
+        generateValue: true
+      - key: QS_DATABASE_URL
+        value: sqlite:////var/data/quantumsolve.db
+      - key: QS_LOG_LEVEL
+        value: info
+      - key: QS_CORS_ORIGINS
+        sync: false
