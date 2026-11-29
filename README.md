@@ -1,20 +1,55 @@
-# QuantumSolve AI — Quantum Secure Communication Center
+# Aristella: Quantum-Secure Communications, Built on BB84
+
+*Built for RIT Quantathon 2026.*
 
 A live BB84 quantum key distribution console. Alice types a message, a shared
 secret condenses out of polarised photons, the message is encrypted with it —
 and Bob only gets the plaintext if the channel survived the crossing.
 
-Five eavesdropping strategies are modelled, including the two that the error
-rate **cannot** see.
+Eleven eavesdropping strategies are modelled, alongside a no-Eve baseline,
+including attacks that the error rate **cannot** see.
+
+---
+
+![Alice's console after a clean exchange: 0.00% QBER, a distilled key, and the verdict SECURE](docs/screenshots/secure-channel.png)
+
+## Screenshots
+
+| | |
+|---|---|
+| ![Station select](docs/screenshots/station-select.png) | ![Intercept-resend detected](docs/screenshots/intercept-resend-detected.png) |
+| **Choose a station.** Alice, Bob, Eve or Observer, each with its own capabilities. | **Eve attacks.** Intercept-resend pushes QBER past the 11% threshold; the key is discarded and decryption is refused. |
+| ![Eve Attack Center](docs/screenshots/eve-attack-center.png) | ![Protocol laboratory](docs/screenshots/protocol-lab.png) |
+| **Eve Attack Center.** Eleven attack strategies plus a no-Eve baseline, with the predicted QBER shown before you run one. | **Laboratory mode.** Drive BB84 by hand, photon by photon, with or without an adversary. |
+| ![Experiment history](docs/screenshots/experiment-history.png) | |
+| **Replay and history.** Every run is stored with its photon log, so clean and attacked runs can be compared. | |
+
+*Screenshots are from the app running locally against the real FastAPI backend.*
+
+---
+
+## Tech stack
+
+| Layer | Tools |
+|---|---|
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4, Radix UI, Framer Motion, D3, Recharts, React Flow, TanStack Query |
+| Backend | Python 3.10, FastAPI, Uvicorn, WebSockets, SQLAlchemy 2.0 (SQLite), Pydantic, ReportLab |
+| Quantum | Qiskit + Qiskit Aer, Cirq, NumPy; optional IBM Quantum runtime for hardware snapshots |
+| Crypto | AES-256-GCM session channel, HMAC-signed session tokens, ML-KEM-768 (FIPS 203) fallback via `kyber-py` |
+| Deploy | Vercel (frontend), Render via Docker (backend) |
 
 ---
 
 ## Quick start
 
-Two processes. Backend first.
+Two processes. Backend first. Requires Python 3.10+ and Node 20+.
 
 ```bash
-cd backend && python -m venv .venv && .venv/Scripts/python -m pip install -r requirements.txt && .venv/Scripts/python -m uvicorn main:app --port 8000
+cd backend
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+uvicorn main:app --port 8000
 ```
 
 ```bash
@@ -23,6 +58,9 @@ cd frontend && npm install && npm run dev
 
 Open http://localhost:5173, pick a station, and create a session. The code it
 gives you is what everyone else joins with.
+
+> The `.venv` folder is machine-specific and is not committed. Create it fresh
+> on each machine.
 
 ---
 
@@ -314,3 +352,30 @@ Every run is persisted with its full photon log and event timeline. From
 
 Endpoints are also editable at runtime from **Settings** (Alice's console) and
 persist to `localStorage`, so the console can be repointed without a rebuild.
+
+---
+
+## Deployment
+
+The frontend and backend deploy separately.
+
+**Backend → Render.** `render.yaml` is a Render Blueprint: in the Render
+dashboard choose **New + → Blueprint** and point it at this repository. It
+builds the root `Dockerfile` (which copies only `backend/`), generates
+`QS_SECRET_KEY`, and mounts a disk for the SQLite database. Set
+`QS_CORS_ORIGINS` to your Vercel URL once it exists. The persistent disk needs
+a paid instance type; see the comments in `render.yaml`.
+
+**Frontend → Vercel.** Import the repository with `frontend/` as the root
+directory. `vercel.json` rewrites every route to `index.html` for client-side
+routing. Set `VITE_API_BASE_URL` to the Render URL in the Vercel project's
+environment variables, or edit `frontend/.env.production`.
+
+`backend/.env.example` documents every backend variable. Real secrets go in an
+untracked `backend/.env` or the hosting dashboard, never in git.
+
+---
+
+## License
+
+[MIT](LICENSE)
