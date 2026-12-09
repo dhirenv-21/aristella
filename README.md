@@ -522,7 +522,16 @@ opening a public issue.
 
 ## Acknowledgements
 
-Built by Dhiren Vasudeva and team for **RIT Quantathon 2026**, where it took first place.
+Built for **RIT Quantathon 2026**, where it took first place, by:
+
+<table>
+  <tr>
+    <td align="center"><a href="https://github.com/dhirenv-21"><img src="https://github.com/dhirenv-21.png" width="80" alt="" /><br /><sub><b>Dhiren Vasudeva</b></sub></a></td>
+    <td align="center"><a href="https://github.com/pardhavreddy0312"><img src="https://github.com/pardhavreddy0312.png" width="80" alt="" /><br /><sub><b>Pardhav Reddy</b></sub></a></td>
+    <td align="center"><a href="https://github.com/dhanushiya-17"><img src="https://github.com/dhanushiya-17.png" width="80" alt="" /><br /><sub><b>Dhanushiya</b></sub></a></td>
+    <td align="center"><a href="https://github.com/vanikarre8002-design"><img src="https://github.com/vanikarre8002-design.png" width="80" alt="" /><br /><sub><b>vanikarre8002-design</b></sub></a></td>
+  </tr>
+</table>
 
 BB84 was introduced by Charles Bennett and Gilles Brassard in 1984. The quantum simulation runs on
 [Qiskit](https://www.ibm.com/quantum/qiskit) and [Cirq](https://quantumai.google/cirq).
