@@ -529,7 +529,7 @@ Built for **RIT Quantathon 2026**, where it took first place, by:
     <td align="center"><a href="https://github.com/dhirenv-21"><img src="https://github.com/dhirenv-21.png" width="80" alt="" /><br /><sub><b>Dhiren Vasudeva</b></sub></a></td>
     <td align="center"><a href="https://github.com/pardhavreddy0312"><img src="https://github.com/pardhavreddy0312.png" width="80" alt="" /><br /><sub><b>Pardhav Reddy</b></sub></a></td>
     <td align="center"><a href="https://github.com/dhanushiya-17"><img src="https://github.com/dhanushiya-17.png" width="80" alt="" /><br /><sub><b>Dhanushiya</b></sub></a></td>
-    <td align="center"><a href="https://github.com/vanikarre8002-design"><img src="https://github.com/vanikarre8002-design.png" width="80" alt="" /><br /><sub><b>vanikarre8002-design</b></sub></a></td>
+    <td align="center"><a href="https://github.com/vanikarre8002-design"><img src="https://github.com/vanikarre8002-design.png" width="80" alt="" /><br /><sub><b>Vani Karre</b></sub></a></td>
   </tr>
 </table>
 
