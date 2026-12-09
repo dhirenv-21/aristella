@@ -1,32 +1,39 @@
-# React + TypeScript + Vite
+# Aristella frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+React 19 + TypeScript + Vite console for [Aristella](../README.md). It talks to the FastAPI backend over
+REST and a WebSocket, or to in-browser mock services when `VITE_USE_MOCK=true`.
 
-Currently, two official plugins are available:
+## Scripts
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server on http://localhost:5173 |
+| `npm run build` | Type-check with `tsc -b`, then build to `dist/` |
+| `npm run preview` | Serve the production build locally |
+| `npm run lint` | Lint with oxlint |
 
-## React Compiler
+## Environment
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Variable | Default | Purpose |
+|---|---|---|
+| `VITE_API_BASE_URL` | `http://127.0.0.1:8000` | Backend the console connects to |
+| `VITE_USE_MOCK` | `false` | `true` uses `MockQKDService` / `MockSocket` with no backend |
 
-## Expanding the Oxlint configuration
+`.env`, `.env.development` and `.env.production` are committed on purpose: they hold no secrets. Put
+machine-specific overrides in `.env.local`, which is ignored.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
+## Layout
 
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```
+src/
+  app/          router and error boundary
+  features/     one folder per screen or panel (lab, eve, observer, comms, reports, ...)
+  services/     IQKDService / ILabService interfaces with API and mock implementations
+  store/        simulation store (outside React), auth, settings and socket contexts
+  protocol/     client-side BB84 types, stages and photon helpers
+  components/   UI primitives, layout and background effects
+  lib/          API client, socket, config and utilities
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Deployed to Vercel with `frontend/` as the root directory; `vercel.json` rewrites every route to
+`index.html` for client-side routing.

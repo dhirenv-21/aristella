@@ -56,7 +56,7 @@ def csv_report(
 
     buffer = io.StringIO()
     writer = csv.writer(buffer, lineterminator="\n")
-    writer.writerow([f"# QuantumSolve AI - BB84 experiment {experiment.session_id}"])
+    writer.writerow([f"# Aristella - BB84 experiment {experiment.session_id}"])
     writer.writerow([f"# generated {datetime.now(timezone.utc).isoformat()}"])
     writer.writerow(
         [
@@ -111,7 +111,7 @@ def csv_report(
         )
 
     buffer.seek(0)
-    filename = f"quantumsolve-{experiment.session_id}.csv"
+    filename = f"aristella-{experiment.session_id}.csv"
     return StreamingResponse(
         iter([buffer.getvalue()]),
         media_type="text/csv",
@@ -138,8 +138,8 @@ def pdf_report(
         rightMargin=18 * mm,
         topMargin=18 * mm,
         bottomMargin=18 * mm,
-        title=f"QuantumSolve report {experiment.session_id}",
-        author="QuantumSolve AI",
+        title=f"Aristella report {experiment.session_id}",
+        author="Aristella",
     )
 
     base = getSampleStyleSheet()
@@ -162,7 +162,7 @@ def pdf_report(
         verdict_colour, verdict = DANGER, "CHANNEL COMPROMISED — KEY DISCARDED"
 
     story: list = [
-        Paragraph("QuantumSolve AI", h1),
+        Paragraph("Aristella", h1),
         Paragraph("Quantum Secure Communication Center — BB84 Mission Report", sub),
         Spacer(1, 6),
         HRFlowable(width="100%", thickness=1, color=colors.HexColor("#E2E8F0")),
@@ -340,7 +340,7 @@ def pdf_report(
 
     doc.build(story)
     buffer.seek(0)
-    filename = f"quantumsolve-{experiment.session_id}.pdf"
+    filename = f"aristella-{experiment.session_id}.pdf"
     return StreamingResponse(
         buffer,
         media_type="application/pdf",

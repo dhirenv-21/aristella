@@ -34,3 +34,6 @@ Thumbs.db
 
 # test caches
 .pytest_cache/
+
+# local Claude Code launch config
+.claude/

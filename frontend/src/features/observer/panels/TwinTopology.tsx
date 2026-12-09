@@ -42,7 +42,7 @@ export function TwinTopology() {
               calibration data, but it needs IQP_API_TOKEN/IQP_INSTANCE that
               aren't configured here, and it isn't part of this data path. */}
           <p className="text-[9.5px] text-ink-faint">
-            Live BB84 physics simulation — QuantumSolve engine, not IBM hardware
+            Live BB84 physics simulation — Aristella engine, not IBM hardware
           </p>
         </div>
         <div className="flex items-center gap-4 text-[10px] text-ink-mute">

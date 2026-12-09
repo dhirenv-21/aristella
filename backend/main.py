@@ -1,4 +1,4 @@
-"""QuantumSolve AI — Quantum Secure Communication Center API."""
+"""Aristella — BB84 quantum key distribution console API."""
 
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ logging.basicConfig(
     level=settings.log_level.upper(),
     format="%(asctime)s %(levelname)s %(name)s: %(message)s",
 )
-logger = logging.getLogger("quantumsolve")
+logger = logging.getLogger("aristella")
 
 _STARTED_AT = time.monotonic()
 
@@ -28,12 +28,12 @@ _STARTED_AT = time.monotonic()
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
-    logger.info("QuantumSolve AI started (env=%s)", settings.environment)
+    logger.info("Aristella started (env=%s)", settings.environment)
     yield
 
 
 app = FastAPI(
-    title="QuantumSolve AI",
+    title="Aristella",
     description="BB84 quantum key distribution mission control API.",
     version=__version__,
     lifespan=lifespan,

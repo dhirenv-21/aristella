@@ -1,4 +1,4 @@
-"""Runtime configuration for the QuantumSolve backend."""
+"""Runtime configuration for the Aristella backend."""
 
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ _DEV_SECRET = "quantumsolve-dev-secret-change-me"
 class Settings:
     """Environment-driven settings with demo-friendly defaults."""
 
-    app_name: str = "QuantumSolve AI"
+    app_name: str = "Aristella"
     api_prefix: str = "/api"
 
     # Deployment environment. "production" tightens a few guards below —

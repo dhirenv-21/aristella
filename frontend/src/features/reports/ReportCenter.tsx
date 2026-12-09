@@ -62,6 +62,9 @@ export function ReportCenter({ className }: { className?: string }) {
     }
   }
 
+  // Called before the early return so the hook order is the same on every render.
+  const meta = useAttackMeta(report?.attack ?? 'none')
+
   if (!report || !verdict) {
     return (
       <EmptyState
@@ -74,7 +77,6 @@ export function ReportCenter({ className }: { className?: string }) {
   }
 
   const completed = STAGES.filter((s) => statuses[s.id] === 'completed').length
-  const meta = useAttackMeta(report.attack)
 
   return (
     <div className={cn('flex flex-col gap-4 p-1', className)}>

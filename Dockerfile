@@ -1,4 +1,4 @@
-# QuantumSolve AI backend — production image for Render.
+# Aristella backend — production image for Render.
 #
 # Built from the repo root so it can COPY just backend/, keeping the frontend
 # (deployed separately to Vercel) out of this image entirely.

@@ -1,17 +1,105 @@
-# Aristella: Quantum-Secure Communications, Built on BB84
+<div align="center">
 
-*Built for RIT Quantathon 2026.*
+<img src="frontend/public/favicon.svg" width="72" alt="Aristella logo" />
 
-A live BB84 quantum key distribution console. Alice types a message, a shared
-secret condenses out of polarised photons, the message is encrypted with it —
+# Aristella
+
+**A live BB84 quantum key distribution console with eleven eavesdropping attack models.**
+
+Alice types a message, a shared secret condenses out of polarised photons, the message is encrypted with it,
 and Bob only gets the plaintext if the channel survived the crossing.
 
-Eleven eavesdropping strategies are modelled, alongside a no-Eve baseline,
-including attacks that the error rate **cannot** see.
+🏆 **1st place, RIT Quantathon 2026**
+
+[![CI](https://github.com/dhirenv-21/aristella/actions/workflows/ci.yml/badge.svg)](https://github.com/dhirenv-21/aristella/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Python](https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white)
+![React](https://img.shields.io/badge/react-19-61DAFB?logo=react&logoColor=black)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.115-009688?logo=fastapi&logoColor=white)
+![Qiskit](https://img.shields.io/badge/Qiskit-1.x-6929C4?logo=qiskit&logoColor=white)
+
+[Quick start](#quick-start) · [Attack models](#attack-models) · [Screenshots](#screenshots) · [Architecture](#architecture) · [Deployment](#deployment)
+
+</div>
 
 ---
 
 ![Alice's console after a clean exchange: 0.00% QBER, a distilled key, and the verdict SECURE](docs/screenshots/secure-channel.png)
+
+## Contents
+
+- [Overview](#overview)
+- [Highlights](#highlights)
+- [Attack models](#attack-models)
+- [Screenshots](#screenshots)
+- [Tech stack](#tech-stack)
+- [Quick start](#quick-start)
+- [Testing and verification](#testing-and-verification)
+- [Four windows, four people](#four-windows-four-people)
+- [The four stations](#the-four-stations)
+- [Automatic mode, in 60 seconds](#automatic-mode-in-60-seconds)
+- [Modes](#modes)
+- [The protocol, step by step](#the-protocol-step-by-step)
+- [After the key exists](#after-the-key-exists)
+- [The observer console](#the-observer-console)
+- [Does the physics hold up?](#does-the-physics-hold-up)
+- [Architecture](#architecture)
+- [Reports](#reports)
+- [Configuration](#configuration)
+- [Deployment](#deployment)
+- [Contributing](#contributing)
+- [Acknowledgements](#acknowledgements)
+- [License](#license)
+
+---
+
+## Overview
+
+Aristella turns the BB84 protocol into something four people can run together in their browsers. Each person
+takes a station (Alice, Bob, Eve or Observer), and the server gives each one only the information that role
+would really have. Photons are prepared, sent, measured, sifted and checked live, and the session either
+produces a shared key or is refused.
+
+Eleven eavesdropping strategies are modelled next to a no-Eve baseline. Several of them are attacks the
+error rate **cannot** see, which is the main point the console is built to show: a low QBER is not the same
+as a safe channel.
+
+Aristella won **first place at RIT Quantathon 2026**.
+
+## Highlights
+
+- **Real roles, enforced by the API.** Bob's responses carry `alice_basis: null` until reconciliation; Eve
+  never receives either side's bits. The UI mirrors these rules but does not decide them.
+- **Physics checked against theory.** Seeded sweeps confirm that intercept-resend lands at 25% QBER,
+  fractional intercept at 25% × fraction, and clean channels at the injected noise level.
+- **Attacks QBER can't catch.** Man-in-the-middle is stopped by classical-channel authentication, and beam
+  splitting is handled by privacy amplification shrinking the key. Both are shown, not just described.
+- **A real encrypted channel afterwards.** The distilled key seeds AES-256-GCM messaging between Alice and
+  Bob, which Eve receives as ciphertext she cannot open. ML-KEM-768 (FIPS 203) is available as a
+  post-quantum fallback.
+- **Hand-driven laboratory.** Run all eleven protocol steps by hand, photon by photon, with an optional
+  human Eve ruling on each photon mid-flight.
+- **Exportable evidence.** Every run is stored with its photon log and can be exported as a PDF report or
+  a CSV of every photon.
+
+## Attack models
+
+| Attack | What Eve does | Expected QBER | How it is caught |
+|---|---|---|---|
+| **No Eve** (baseline) | Nothing. Only detector and fibre noise. | ≈ 0% | — |
+| **Intercept-Resend** | Measures every photon in a random basis and resends it. | 25% | QBER over the 11% threshold |
+| **Fractional Intercept** | Intercepts only a fraction of the pulses to stay quiet. | 25% × fraction | QBER, if the sample is large enough |
+| **Beam Splitting** | Splits off extra photons from multi-photon pulses and waits for the bases. | 0% | Privacy amplification removes what she learned |
+| **Photon Number Splitting** | Stores photons from multi-photon pulses in quantum memory. | 0% | Decoy states and privacy amplification |
+| **Man-in-the-Middle** | Runs BB84 separately with Alice and with Bob and relays traffic. | 0% | Classical-channel authentication fails |
+| **Detector Blinding** | Blinds Bob's single-photon detectors with a bright laser and controls their clicks. | ≈ 0% | Detector-side countermeasures (hardware attack) |
+| **Time Shift** | Shifts arrival times to exploit efficiency mismatch between Bob's detectors. | ≈ 2% | Detector calibration and monitoring |
+| **Adaptive Eve Ramp** | Watches QBER feedback and keeps her attack just under the abort threshold. | ≈ 9% | Statistical monitoring over time |
+| **Breidbart** | Measures in the optimal basis, π/8 between rectilinear and diagonal. | ≈ 14.6% | QBER over threshold |
+| **Ancilla Entanglement** | Entangles each photon with a local ancilla and reads it after the bases are announced. | ≈ 11% | QBER at the threshold |
+| **Noise Injection** | Scrambles polarisation without measuring. Pure denial of service. | up to 50% | QBER; session aborts |
+
+The full definitions live in [`backend/app/quantum/attack_registry.py`](backend/app/quantum/attack_registry.py).
 
 ## Screenshots
 
@@ -26,8 +114,6 @@ including attacks that the error rate **cannot** see.
 
 *Screenshots are from the app running locally against the real FastAPI backend.*
 
----
-
 ## Tech stack
 
 | Layer | Tools |
@@ -38,11 +124,11 @@ including attacks that the error rate **cannot** see.
 | Crypto | AES-256-GCM session channel, HMAC-signed session tokens, ML-KEM-768 (FIPS 203) fallback via `kyber-py` |
 | Deploy | Vercel (frontend), Render via Docker (backend) |
 
----
-
 ## Quick start
 
-Two processes. Backend first. Requires Python 3.10+ and Node 20+.
+Two processes, backend first. Requires **Python 3.10+** and **Node 20+**.
+
+**Backend**
 
 ```bash
 cd backend
@@ -52,15 +138,40 @@ pip install -r requirements.txt
 uvicorn main:app --port 8000
 ```
 
+**Frontend**
+
 ```bash
-cd frontend && npm install && npm run dev
+cd frontend
+npm install
+npm run dev
 ```
 
-Open http://localhost:5173, pick a station, and create a session. The code it
-gives you is what everyone else joins with.
+Open http://localhost:5173, pick a station, and create a session. The six-character code it gives you is
+what everyone else joins with. API docs are served at http://localhost:8000/docs.
 
-> The `.venv` folder is machine-specific and is not committed. Create it fresh
-> on each machine.
+> Want to work on the UI without the backend? Set `VITE_USE_MOCK=true` in `frontend/.env` to use the
+> in-browser mock services.
+
+## Testing and verification
+
+From `backend/` with the virtual environment active:
+
+```bash
+pip install -r requirements-dev.txt   # test dependencies (pytest, httpx)
+pytest                       # unit and API tests (PQC fallback, hybrid defence)
+python verify_lab.py         # step ordering, per-role redaction, role guards over HTTP
+python verify_physics.py     # QBER statistics vs. theory over seeded runs
+python verify_eve_scenarios.py
+```
+
+From `frontend/`:
+
+```bash
+npm run lint
+npm run build                # type-checks with tsc, then builds with Vite
+```
+
+All of these run on every push and pull request through [GitHub Actions](.github/workflows/ci.yml).
 
 ---
 
@@ -205,7 +316,7 @@ distilling a key from a channel over threshold all return a `409` with the
 reason.
 
 ```bash
-cd backend && .venv/Scripts/python verify_lab.py
+cd backend && python verify_lab.py
 ```
 
 That suite covers step ordering, per-role redaction, the physics across 60
@@ -256,7 +367,7 @@ permissions, so a control here would be a lie the server would refuse.
 statistics against theory:
 
 ```bash
-cd backend && .venv/Scripts/python verify_physics.py
+cd backend && python verify_physics.py
 ```
 
 | Scenario | Measured QBER | Theory |
@@ -275,20 +386,45 @@ and half of *those* resends are wrong: 0.5 × 0.5 = 0.25.
 
 ## Architecture
 
+```mermaid
+flowchart LR
+    subgraph Browser["Browser (one tab per station)"]
+        A[Alice] & B[Bob] & E[Eve] & O[Observer]
+    end
+    subgraph API["FastAPI backend"]
+        R[REST API<br/>auth · simulation · lab · experiments · reports]
+        W[WebSocket hub<br/>one room per session]
+        Q[BB84 engine<br/>bb84 · attacks · lab · crypto]
+        T[Digital twin<br/>Qiskit Aer · Cirq]
+        D[(SQLite<br/>experiments & photon logs)]
+    end
+    A & B & E & O -- signed role token --> R
+    W -- live photon events --> A & B & E & O
+    R --> Q --> W
+    Q --> T
+    R --> D
+```
+
 ```
 backend/
-  app/quantum/     bb84.py · attacks.py · crypto.py    the simulation engine
-                   lab.py                              the same physics, stepwise
-  app/api/         auth · simulation · lab · experiments · reports
-  app/ws/          the live event hub (one optical bench, many subscribers)
-  app/database.py  SQLite persistence via SQLAlchemy 2.0
-  app/sessions.py  join codes, seats, and one-participant-per-role
+  main.py           FastAPI app, CORS, routers, WebSocket mount
+  app/quantum/      bb84 · attacks · attack_registry · crypto · lab · pqc_fallback · twin_engine
+  app/api/          auth · session · simulation · lab · security_lab · twin · experiments · reports
+  app/ws/           the live event hub (one optical bench, many subscribers)
+  app/database.py   SQLite persistence via SQLAlchemy 2.0
+  app/sessions.py   join codes, seats, and one-participant-per-role
+  qkd_security/     attack engine: detectors, QBER statistics, Bell test, adaptive duel
+  quantum_core/     digital twin: Qiskit/Cirq backends, noise physics, IBM hardware snapshots
+  tests/            pytest suite
+  verify_*.py       physics and protocol verification sweeps
 frontend/src/
-  features/        auth · comms · lab · eve · observer · channel · circuit ·
-                   timeline · keys · charts · soc · history · settings · log
-  store/           simulation store, auth, settings, socket providers
-  components/      ui primitives · layout · background FX
-  lib/             api client · socket · config · utils
+  features/         auth · comms · lab · eve · observer · channel · circuit · protocol ·
+                    timeline · keys · charts · soc · history · reports · settings · log
+  services/         API and mock implementations behind one interface
+  store/            simulation store, auth, settings, socket providers
+  components/       UI primitives · layout · background FX
+  lib/              API client · socket · config · utils
+docs/screenshots/   images used in this README
 ```
 
 ### Decisions worth knowing about
@@ -376,6 +512,21 @@ untracked `backend/.env` or the hosting dashboard, never in git.
 
 ---
 
+---
+
+## Contributing
+
+Issues and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks to run, and
+how to add a new attack model. To report a security problem, follow [SECURITY.md](SECURITY.md) instead of
+opening a public issue.
+
+## Acknowledgements
+
+Built by Dhiren Vasudeva and team for **RIT Quantathon 2026**, where it took first place.
+
+BB84 was introduced by Charles Bennett and Gilles Brassard in 1984. The quantum simulation runs on
+[Qiskit](https://www.ibm.com/quantum/qiskit) and [Cirq](https://quantumai.google/cirq).
+
 ## License
 
-[MIT](LICENSE)
+Released under the [MIT License](LICENSE).

@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in the console or API does not work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you expected and what you saw instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Create a session as Alice in Laboratory mode
+        2. Arm Intercept-Resend
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: station
+    attributes:
+      label: Station
+      options: [Alice, Bob, Eve, Observer, Not station-specific]
+  - type: input
+    id: attack
+    attributes:
+      label: Attack model (if any)
+  - type: textarea
+    id: env
+    attributes:
+      label: Environment
+      description: OS, browser, Python and Node versions, mock or real backend.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      render: shell

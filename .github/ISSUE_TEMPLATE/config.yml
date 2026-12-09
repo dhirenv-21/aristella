@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/dhirenv-21/aristella/security/advisories/new
+    about: Please report security problems privately.
